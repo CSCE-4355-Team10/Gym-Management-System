@@ -13,6 +13,8 @@ The project focuses on database design, data management, SQL queries, security, 
 - PostgreSQL
 - SQL
 - psql
+- pgAdmin 4
+- Visual Studio Code
 - Git & GitHub
 
 ## Database Structure
@@ -38,7 +40,7 @@ The database consists of three main tables and four schemas:
 - Generated and inserted simulated gym data, including 40 members, 10 trainers, and 60 appointments.
 - Implemented SQL JOIN queries to retrieve member, trainer, and appointment information.
 - Classified members into Regular, Silver, Gold, and Platinum loyalty tiers.
-- Identified former and returning members eligible for discounts.
+- Identified former members and calculated discounts for eligible returning members.
 - Implemented role-based access control for Member, Trainer, and Admin.
 - Created indexes and evaluated query performance using `EXPLAIN ANALYZE`.
 - Added backup and recovery verification procedures.
@@ -100,9 +102,45 @@ The test script uses a transaction with `ROLLBACK` to avoid retaining temporary 
 
 ## Backup and Recovery
 
-The `sql/verify_dbbackup.sql` script verifies database schemas, tables, views, constraints, indexes, sequences, and record counts.
+### 1. Verify the original database
 
-It can be executed on the original and restored databases to compare their structures and data counts.
+```bash
+psql -h localhost -U postgres -d gym_management_db -f sql/verify_dbbackup.sql -o before.txt
+```
+
+### 2. Create a database backup
+
+```bash
+pg_dump -h localhost -U postgres -d gym_management_db -F c -v -f gym_management_db_backup.dump
+```
+
+### 3. Create a separate test database
+
+```bash
+createdb -h localhost -U postgres gym_management_db_test
+```
+
+### 4. Restore the database
+
+```bash
+pg_restore -h localhost -U postgres -d gym_management_db_test -v gym_management_db_backup.dump
+```
+
+### 5. Verify the restored database
+
+```bash
+psql -h localhost -U postgres -d gym_management_db_test -f sql/verify_dbbackup.sql -o after.txt
+```
+
+### 6. Compare the verification results
+
+```bash
+diff before.txt after.txt
+```
+
+The verification script checks database schemas, tables, views, constraints, indexes, sequences, and record counts. Matching outputs confirm that the verified database objects and record counts were preserved during restoration.
+
+Run these commands from the project root directory. The test database should not already exist, and the required database roles must be available on the PostgreSQL server.
 
 ## Team Members
 
@@ -114,9 +152,9 @@ It can be executed on the original and restored databases to compare their struc
 
 ## Project Status
 
-**Database Implementation and Integration Testing Completed**
+**Database Implementation and Testing Completed**
 
-All nine numbered SQL scripts have been integrated and successfully tested on a newly created database. Final documentation, backup/recovery evidence, and presentation preparation are being completed.
+All nine numbered SQL scripts have been integrated and successfully tested. Functional testing, role permission verification, loyalty classification, performance evaluation, and backup and recovery verification have been completed.
 
 ## Course Information
 
